@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Геометри Деш - Mobile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #111;
+            color: white;
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            max-height: 900px;
+            margin: 0 auto;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #0c2461, #1e3799);
+        }
+
+        /* Главное меню */
+        #mainMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(to bottom, #0c2461, #1e3799);
+            z-index: 10;
+            transition: opacity 0.5s;
+        }
+
+        .menu-title {
+            font-size: 3.5rem;
+            font-weight: bold;
+            text-align: center;
+            margin-bottom: 30px;
+            color: #ff9f43;
+            text-shadow: 0 0 10px rgba(255, 159, 67, 0.7);
+            letter-spacing: 2px;
+        }
+
+        .menu-button {
+            width: 80%;
+            max-width: 300px;
+            padding: 18px;
+            margin: 10px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(to right, #ff9f43, #ffaf60);
+            border: none;
+            border-radius: 15px;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .menu-button:active {
+            transform: translateY(5px);
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .menu-button i {
+            margin-right: 10px;
+        }
+
+        #instaAd {
+            width: 90%;
+            max-width: 350px;
+            background: linear-gradient(45deg, #405de6, #5851db, #833ab4, #c13584, #e1306c, #fd1d1d);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 25px 0;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.4);
+            cursor: pointer;
+        }
+
+        .insta-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .insta-id {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #ffdc80;
+        }
+
+        /* Меню выбора уровня */
+        #levelMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: linear-gradient(to bottom, #0c2461, #1e3799);
+            z-index: 20;
+            padding-top: 20px;
+        }
+
+        .level-header {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0;
+            color: #ff9f43;
+        }
+
+        .difficulty-tabs {
+            display: flex;
+            width: 100%;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-tab {
+            padding: 12px 20px;
+            margin: 0 5px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .difficulty-tab.active {
+            background-color: #ff9f43;
+        }
+
+        .level-container {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 10px;
+            width: 100%;
+            overflow-y: auto;
+            max-height: 70%;
+        }
+
+        .level-button {
+            width: 70px;
+            height: 70px;
+            margin: 10px;
+            border-radius: 50%;
+            background: linear-gradient(to bottom, #4a69bd, #1e3799);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.8rem;
+            font-weight: bold;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .level-button.completed {
+            background: linear-gradient(to bottom, #2ecc71, #27ae60);
+        }
+
+        .level-button.locked {
+            background: linear-gradient(to bottom, #7f8c8d, #95a5a6);
+            cursor: not-allowed;
+        }
+
+        .level-button:active:not(.locked) {
+            transform: scale(0.95);
+        }
+
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        /* Экран настроек */
+        #settingsMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            background: linear-gradient(to bottom, #0c2461, #1e3799);
+            z-index: 30;
+            padding-top: 50px;
+        }
+
+        .settings-title {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 20px 0 30px;
+            color: #ff9f43;
+        }
+
+        .settings-option {
+            width: 90%;
+            max-width: 350px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-text {
+            font-size: 1.3rem;
+        }
+
+        .option-control {
+            display: flex;
+            align-items: center;
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 60px;
+            height: 30px;
+            background-color: #ccc;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .toggle-switch.active {
+            background-color: #4cd964;
+        }
+
+        .toggle-knob {
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 24px;
+            height: 24px;
+            background-color: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+
+        .toggle-switch.active .toggle-knob {
+            transform: translateX(30px);
+        }
+
+        .volume-slider {
+            width: 150px;
+            height: 10px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            outline: none;
+        }
+
+        .volume-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            background: #ff9f43;
+            cursor: pointer;
+        }
+
+        /* Игровой экран */
+        #gameScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            background: #111;
+            z-index: 40;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 41;
+        }
+
+        #gameUI {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 42;
+            pointer-events: none;
+        }
+
+        .game-header {
+            display: flex;
+            justify-content: space-between;
+            padding: 20px;
+            pointer-events: none;
+        }
+
+        .score-display {
+            font-size: 2rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 0 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .progress-bar {
+            width: 80%;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            margin: 10px auto;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, #ff9f43, #ffdd59);
+            width: 0%;
+            transition: width 0.3s;
+        }
+
+        .pause-button {
+            pointer-events: auto;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: white;
+        }
+
+        .game-controls {
+            position: absolute;
+            bottom: 30px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 30px;
+            pointer-events: auto;
+        }
+
+        .control-button {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 5px 10px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Экран паузы */
+        #pauseMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.85);
+            z-index: 50;
+        }
+
+        .pause-title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff9f43;
+            margin-bottom: 40px;
+        }
+
+        /* Экран проигрыша */
+        #gameOverMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 60;
+        }
+
+        .game-over-title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #ff3838;
+            margin-bottom: 20px;
+        }
+
+        .game-over-score {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        /* Экран завершения уровня */
+        #levelCompleteMenu {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 70;
+        }
+
+        .complete-title {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #2ecc71;
+            margin-bottom: 20px;
+        }
+
+        .complete-score {
+            font-size: 2rem;
+            margin-bottom: 30px;
+        }
+
+        /* Адаптивность для телефонов */
+        @media (max-width: 500px) {
+            .menu-title {
+                font-size: 2.8rem;
+            }
+            
+            .menu-button {
+                font-size: 1.3rem;
+                padding: 15px;
+            }
+            
+            .level-button {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+                margin: 8px;
+            }
+            
+            .control-button {
+                width: 60px;
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            
+            .game-controls {
+                padding: 0 20px;
+                bottom: 20px;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .menu-title {
+                font-size: 2.5rem;
+                margin-bottom: 15px;
+            }
+            
+            .menu-button {
+                padding: 12px;
+                margin: 6px 0;
+            }
+            
+            #instaAd {
+                margin: 15px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <!-- Главное меню -->
+        <div id="mainMenu">
+            <h1 class="menu-title">GEOMETRY DASH</h1>
+            
+            <div id="instaAd" onclick="openInstagram()">
+                <div class="insta-title">ПОДПИШИСЬ НА ИНСТУ:</div>
+                <div class="insta-id">@ismaa.swwoii</div>
+            </div>
+            
+            <button class="menu-button" onclick="showLevelMenu()">
+                <i class="fas fa-play"></i> ИГРАТЬ
+            </button>
+            
+            <button class="menu-button" onclick="showSettings()">
+                <i class="fas fa-cog"></i> НАСТРОЙКИ
+            </button>
+            
+            <button class="menu-button" onclick="showInstructions()">
+                <i class="fas fa-question-circle"></i> КАК ИГРАТЬ
+            </button>
+        </div>
+        
+        <!-- Меню выбора уровня -->
+        <div id="levelMenu">
+            <button class="back-button" onclick="hideLevelMenu()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <h2 class="level-header">ВЫБОР УРОВНЯ</h2>
+            
+            <div class="difficulty-tabs">
+                <div class="difficulty-tab active" onclick="changeDifficulty('easy')">ЛЕГКО</div>
+                <div class="difficulty-tab" onclick="changeDifficulty('medium')">СРЕДНЕ</div>
+                <div class="difficulty-tab" onclick="changeDifficulty('hard')">СЛОЖНО</div>
+            </div>
+            
+            <div class="level-container" id="levelContainer">
+                <!-- Уровни будут сгенерированы JavaScript -->
+            </div>
+        </div>
+        
+        <!-- Меню настроек -->
+        <div id="settingsMenu">
+            <button class="back-button" onclick="hideSettings()">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <h2 class="settings-title">НАСТРОЙКИ</h2>
+            
+            <div class="settings-option">
+                <div class="option-text">ЗВУКИ</div>
+                <div class="option-control">
+                    <div class="toggle-switch active" id="soundToggle">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-option">
+                <div class="option-text">МУЗЫКА</div>
+                <div class="option-control">
+                    <div class="toggle-switch active" id="musicToggle">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-option">
+                <div class="option-text">ГРОМКОСТЬ</div>
+                <div class="option-control">
+                    <input type="range" min="0" max="100" value="80" class="volume-slider" id="volumeSlider">
+                </div>
+            </div>
+            
+            <div class="settings-option">
+                <div class="option-text">ВИБРАЦИЯ</div>
+                <div class="option-control">
+                    <div class="toggle-switch active" id="vibrationToggle">
+                        <div class="toggle-knob"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-option">
+                <div class="option-text">СБРОС ПРОГРЕССА</div>
+                <div class="option-control">
+                    <button class="menu-button" onclick="resetProgress()" style="padding: 10px 15px; font-size: 1rem;">СБРОС</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Игровой экран -->
+        <div id="gameScreen">
+            <canvas id="gameCanvas"></canvas>
+            
+            <div id="gameUI">
+                <div class="game-header">
+                    <div class="score-display">СЧЕТ: <span id="scoreValue">0</span></div>
+                    <div class="pause-button" onclick="pauseGame()">
+                        <i class="fas fa-pause"></i>
+                    </div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                
+                <div class="game-controls">
+                    <div class="control-button" id="jumpButton">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Меню паузы -->
+        <div id="pauseMenu">
+            <h2 class="pause-title">ПАУЗА</h2>
+            
+            <button class="menu-button" onclick="resumeGame()">
+                <i class="fas fa-play"></i> ПРОДОЛЖИТЬ
+            </button>
+            
+            <button class="menu-button" onclick="restartLevel()">
+                <i class="fas fa-redo"></i> ЗАНОВО
+            </button>
+            
+            <button class="menu-button" onclick="exitToMenu()">
+                <i class="fas fa-home"></i> В МЕНЮ
+            </button>
+        </div>
+        
+        <!-- Меню проигрыша -->
+        <div id="gameOverMenu">
+            <h2 class="game-over-title">ПРОИГРЫШ!</h2>
+            <div class="game-over-score">СЧЕТ: <span id="finalScore">0</span></div>
+            
+            <button class="menu-button" onclick="restartLevel()">
+                <i class="fas fa-redo"></i> ПОВТОРИТЬ
+            </button>
+            
+            <button class="menu-button" onclick="exitToMenu()">
+                <i class="fas fa-home"></i> В МЕНЮ
+            </button>
+        </div>
+        
+        <!-- Меню завершения уровня -->
+        <div id="levelCompleteMenu">
+            <h2 class="complete-title">УРОВЕНЬ ПРОЙДЕН!</h2>
+            <div class="complete-score">СЧЕТ: <span id="levelCompleteScore">0</span></div>
+            
+            <button class="menu-button" onclick="nextLevel()">
+                <i class="fas fa-forward"></i> СЛЕДУЮЩИЙ УРОВЕНЬ
+            </button>
+            
+            <button class="menu-button" onclick="restartLevel()">
+                <i class="fas fa-redo"></i> ИГРАТЬ СНОВА
+            </button>
+            
+            <button class="menu-button" onclick="exitToMenu()">
+                <i class="fas fa-home"></i> В МЕНЮ
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Состояние игры
+        const gameState = {
+            currentScreen: 'mainMenu',
+            currentDifficulty: 'easy',
+            currentLevel: 1,
+            score: 0,
+            soundEnabled: true,
+            musicEnabled: true,
+            volume: 80,
+            vibrationEnabled: true,
+            completedLevels: JSON.parse(localStorage.getItem('completedLevels')) || {easy: [], medium: [], hard: []},
+            unlockedLevels: JSON.parse(localStorage.getItem('unlockedLevels')) || {easy: [1], medium: [], hard: []}
+        };
+
+        // Игровые переменные
+        let canvas, ctx;
+        let gameRunning = false;
+        let gamePaused = false;
+        let gameLoopId;
+        let player = {
+            x: 80,
+            y: 300,
+            width: 40,
+            height: 40,
+            velocityY: 0,
+            gravity: 0.8,
+            jumpForce: -14,
+            isJumping: false,
+            color: '#ff9f43'
+        };
+        
+        // Препятствия
+        let obstacles = [];
+        let middleObstacles = []; // Препятствия по середине
+        let groundBlocks = []; // Блоки на земле
+        let obstacleSpeed = 5;
+        let lastObstacleTime = 0;
+        let obstacleInterval = 1500;
+        let levelConfig = {};
+        let levelLength = 0; // Длина уровня в пикселях
+        let distanceTraveled = 0; // Пройденное расстояние
+        let levelEndX = 0; // X-координата конца уровня
+        let levelComplete = false; // Флаг завершения уровня
+
+        // Настройки уровней
+        const levels = {
+            easy: [
+                {
+                    id: 1, 
+                    name: "Начало", 
+                    speed: 5, 
+                    obstacleHeight: 120, 
+                    obstacleInterval: 1800,
+                    length: 3000,
+                    middleObstacles: 3,
+                    groundBlocks: 5
+                },
+                {
+                    id: 2, 
+                    name: "Прыжок", 
+                    speed: 5.5, 
+                    obstacleHeight: 130, 
+                    obstacleInterval: 1700,
+                    length: 3500,
+                    middleObstacles: 4,
+                    groundBlocks: 6
+                },
+                {
+                    id: 3, 
+                    name: "Спиды", 
+                    speed: 6, 
+                    obstacleHeight: 140, 
+                    obstacleInterval: 1600,
+                    length: 4000,
+                    middleObstacles: 5,
+                    groundBlocks: 7
+                },
+                {
+                    id: 4, 
+                    name: "Платформы", 
+                    speed: 6.5, 
+                    obstacleHeight: 150, 
+                    obstacleInterval: 1500,
+                    length: 4500,
+                    middleObstacles: 6,
+                    groundBlocks: 8
+                },
+                {
+                    id: 5, 
+                    name: "Тренировка", 
+                    speed: 7, 
+                    obstacleHeight: 160, 
+                    obstacleInterval: 1400,
+                    length: 5000,
+                    middleObstacles: 7,
+                    groundBlocks: 9
+                }
+            ],
+            medium: [
+                {
+                    id: 6, 
+                    name: "Сложность", 
+                    speed: 7.5, 
+                    obstacleHeight: 140, 
+                    obstacleInterval: 1300,
+                    length: 5500,
+                    middleObstacles: 8,
+                    groundBlocks: 10
+                },
+                {
+                    id: 7, 
+                    name: "Вызов", 
+                    speed: 8, 
+                    obstacleHeight: 130, 
+                    obstacleInterval: 1250,
+                    length: 6000,
+                    middleObstacles: 9,
+                    groundBlocks: 11
+                },
+                {
+                    id: 8, 
+                    name: "Спираль", 
+                    speed: 8.5, 
+                    obstacleHeight: 120, 
+                    obstacleInterval: 1200,
+                    length: 6500,
+                    middleObstacles: 10,
+                    groundBlocks: 12
+                },
+                {
+                    id: 9, 
+                    name: "Преграды", 
+                    speed: 9, 
+                    obstacleHeight: 110, 
+                    obstacleInterval: 1150,
+                    length: 7000,
+                    middleObstacles: 11,
+                    groundBlocks: 13
+                },
+                {
+                    id: 10, 
+                    name: "Экстрим", 
+                    speed: 9.5, 
+                    obstacleHeight: 100, 
+                    obstacleInterval: 1100,
+                    length: 7500,
+                    middleObstacles: 12,
+                    groundBlocks: 14
+                }
+            ],
+            hard: [
+                {
+                    id: 11, 
+                    name: "Невозможное", 
+                    speed: 10, 
+                    obstacleHeight: 90, 
+                    obstacleInterval: 1050,
+                    length: 8000,
+                    middleObstacles: 13,
+                    groundBlocks: 15
+                },
+                {
+                    id: 12, 
+                    name: "Кошмар", 
+                    speed: 10.5, 
+                    obstacleHeight: 85, 
+                    obstacleInterval: 1000,
+                    length: 8500,
+                    middleObstacles: 14,
+                    groundBlocks: 16
+                },
+                {
+                    id: 13, 
+                    name: "Ад", 
+                    speed: 11, 
+                    obstacleHeight: 80, 
+                    obstacleInterval: 950,
+                    length: 9000,
+                    middleObstacles: 15,
+                    groundBlocks: 17
+                },
+                {
+                    id: 14, 
+                    name: "Демон", 
+                    speed: 11.5, 
+                    obstacleHeight: 75, 
+                    obstacleInterval: 900,
+                    length: 9500,
+                    middleObstacles: 16,
+                    groundBlocks: 18
+                },
+                {
+                    id: 15, 
+                    name: "Безумие", 
+                    speed: 12, 
+                    obstacleHeight: 70, 
+                    obstacleInterval: 850,
+                    length: 10000,
+                    middleObstacles: 17,
+                    groundBlocks: 20
+                }
+            ]
+        };
+
+        // Инициализация игры
+        function initGame() {
+            canvas = document.getElementById('gameCanvas');
+            ctx = canvas.getContext('2d');
+            
+            // Установка размеров canvas
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // Инициализация элементов управления
+            initControls();
+            
+            // Загрузка прогресса
+            loadProgress();
+            
+            // Генерация уровней
+            generateLevels();
+            
+            // Инициализация настроек
+            initSettings();
+        }
+
+        // Изменение размеров canvas
+        function resizeCanvas() {
+            const container = document.getElementById('gameContainer');
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            
+            // Обновляем позицию игрока при изменении размера
+            player.y = canvas.height / 2;
+        }
+
+        // Инициализация элементов управления
+        function initControls() {
+            // Кнопка прыжка
+            const jumpButton = document.getElementById('jumpButton');
+            jumpButton.addEventListener('touchstart', handleJump);
+            jumpButton.addEventListener('mousedown', handleJump);
+            
+            // Клавиатура для десктопов
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' || e.key === ' ' || e.key === 'ArrowUp') {
+                    handleJump();
+                }
+            });
+            
+            // Обработка кликов на рекламу инсты
+            document.getElementById('instaAd').addEventListener('click', openInstagram);
+        }
+
+        // Обработка прыжка
+        function handleJump() {
+            if (!gameRunning || gamePaused || levelComplete) return;
+            
+            player.velocityY = player.jumpForce;
+            player.isJumping = true;
+            
+            // Виброотклик если включен
+            if (gameState.vibrationEnabled && navigator.vibrate) {
+                navigator.vibrate(30);
+            }
+            
+            // Звук прыжка
+            playJumpSound();
+        }
+
+        // Воспроизведение звука прыжка
+        function playJumpSound() {
+            if (!gameState.soundEnabled) return;
+            
+            // Создаем простой звук прыжка
+            try {
+                const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = 523.25; // Нота C5
+                oscillator.type = 'sine';
+                
+                gainNode.gain.value = gameState.volume / 200;
+                
+                oscillator.start();
+                
+                // Останавливаем звук через короткое время
+                setTimeout(() => {
+                    oscillator.stop();
+                }, 100);
+            } catch (e) {
+                console.log("Аудио недоступно");
+            }
+        }
+
+        // Генерация уровней в меню выбора
+        function generateLevels() {
+            const levelContainer = document.getElementById('levelContainer');
+            levelContainer.innerHTML = '';
+            
+            const currentLevels = levels[gameState.currentDifficulty];
+            
+            currentLevels.forEach(level => {
+                const levelButton = document.createElement('div');
+                levelButton.className = 'level-button';
+                levelButton.textContent = level.id;
+                
+                // Проверяем, пройден ли уровень
+                if (gameState.completedLevels[gameState.currentDifficulty].includes(level.id)) {
+                    levelButton.classList.add('completed');
+                }
+                
+                // Проверяем, разблокирован ли уровень
+                if (!gameState.unlockedLevels[gameState.currentDifficulty].includes(level.id)) {
+                    levelButton.classList.add('locked');
+                } else {
+                    levelButton.addEventListener('click', () => startLevel(level.id));
+                }
+                
+                levelContainer.appendChild(levelButton);
+            });
+        }
+
+        // Смена сложности
+        function changeDifficulty(difficulty) {
+            gameState.currentDifficulty = difficulty;
+            
+            // Обновляем активную вкладку
+            document.querySelectorAll('.difficulty-tab').forEach(tab => {
+                tab.classList.remove('active');
+                if (tab.textContent === getDifficultyName(difficulty)) {
+                    tab.classList.add('active');
+                }
+            });
+            
+            // Генерируем уровни для выбранной сложности
+            generateLevels();
+        }
+
+        // Получение имени сложности
+        function getDifficultyName(difficulty) {
+            switch(difficulty) {
+                case 'easy': return 'ЛЕГКО';
+                case 'medium': return 'СРЕДНЕ';
+                case 'hard': return 'СЛОЖНО';
+                default: return 'ЛЕГКО';
+            }
+        }
+
+        // Запуск уровня
+        function startLevel(levelId) {
+            // Находим конфигурацию уровня
+            let levelFound = false;
+            for (const difficulty in levels) {
+                const level = levels[difficulty].find(l => l.id === levelId);
+                if (level) {
+                    levelConfig = level;
+                    gameState.currentDifficulty = difficulty;
+                    gameState.currentLevel = levelId;
+                    levelFound = true;
+                    break;
+                }
+            }
+            
+            if (!levelFound) return;
+            
+            // Сбрасываем состояние игры
+            resetGame();
+            
+            // Устанавливаем настройки уровня
+            obstacleSpeed = levelConfig.speed;
+            obstacleInterval = levelConfig.obstacleInterval;
+            levelLength = levelConfig.length;
+            levelEndX = levelLength;
+            distanceTraveled = 0;
+            levelComplete = false;
+            
+            // Генерируем препятствия
+            generateLevelObstacles();
+            
+            // Показываем игровой экран
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('levelMenu').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'block';
+            
+            // Запускаем игровой цикл
+            gameRunning = true;
+            gamePaused = false;
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        // Генерация препятствий для уровня
+        function generateLevelObstacles() {
+            obstacles = [];
+            middleObstacles = [];
+            groundBlocks = [];
+            
+            // Генерируем обычные препятствия (верхние/нижние)
+            for (let i = 0; i < 10; i++) {
+                const isTop = Math.random() > 0.5;
+                const obstacleHeight = levelConfig.obstacleHeight || 120;
+                let obstacleY, obstacleHeightValue;
+                
+                if (isTop) {
+                    obstacleY = 0;
+                    obstacleHeightValue = obstacleHeight;
+                } else {
+                    obstacleY = canvas.height - obstacleHeight;
+                    obstacleHeightValue = obstacleHeight;
+                }
+                
+                const xPos = 800 + i * 350; // Начинаем после стартовой позиции
+                
+                obstacles.push({
+                    x: xPos,
+                    y: obstacleY,
+                    width: 40,
+                    height: obstacleHeightValue,
+                    color: '#ff3838',
+                    isTop: isTop
+                });
+            }
+            
+            // Генерируем препятствия по середине
+            const middleObstacleCount = levelConfig.middleObstacles || 5;
+            for (let i = 0; i < middleObstacleCount; i++) {
+                const xPos = 1000 + i * 500;
+                const yPos = canvas.height / 2 - 40 + (Math.random() * 100 - 50);
+                
+                middleObstacles.push({
+                    x: xPos,
+                    y: yPos,
+                    width: 60,
+                    height: 40,
+                    color: '#ff9f43',
+                    type: 'middle'
+                });
+            }
+            
+            // Генерируем блоки на земле
+            const groundBlockCount = levelConfig.groundBlocks || 8;
+            for (let i = 0; i < groundBlockCount; i++) {
+                const xPos = 1200 + i * 400;
+                const blockWidth = 80 + Math.random() * 40;
+                
+                groundBlocks.push({
+                    x: xPos,
+                    y: canvas.height - 60,
+                    width: blockWidth,
+                    height: 60,
+                    color: '#4a69bd',
+                    type: 'ground'
+                });
+            }
+        }
+
+        // Сброс игры
+        function resetGame() {
+            player = {
+                x: 80,
+                y: canvas.height / 2,
+                width: 40,
+                height: 40,
+                velocityY: 0,
+                gravity: 0.8,
+                jumpForce: -14,
+                isJumping: false,
+                color: '#ff9f43'
+            };
+            
+            obstacles = [];
+            middleObstacles = [];
+            groundBlocks = [];
+            gameState.score = 0;
+            distanceTraveled = 0;
+            levelComplete = false;
+            document.getElementById('scoreValue').textContent = '0';
+            document.getElementById('progressFill').style.width = '0%';
+            
+            lastObstacleTime = 0;
+        }
+
+        // Игровой цикл
+        function gameLoop(timestamp) {
+            if (!gameRunning || gamePaused) return;
+            
+            // Очистка canvas
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем фон
+            drawBackground();
+            
+            // Обновляем игрока
+            updatePlayer();
+            
+            // Обновляем препятствия
+            updateObstacles();
+            
+            // Обновляем прогресс
+            updateProgress();
+            
+            // Проверяем коллизии
+            checkCollisions();
+            
+            // Проверяем завершение уровня
+            checkLevelComplete();
+            
+            // Рисуем игрока
+            drawPlayer();
+            
+            // Рисуем препятствия
+            drawObstacles();
+            
+            // Рисуем препятствия по середине
+            drawMiddleObstacles();
+            
+            // Рисуем блоки на земле
+            drawGroundBlocks();
+            
+            // Рисуем финишную черту
+            drawFinishLine();
+            
+            // Продолжаем игровой цикл
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        // Отрисовка фона
+        function drawBackground() {
+            // Градиентный фон
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#0c2461');
+            gradient.addColorStop(1, '#1e3799');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Рисуем сетку для эффекта движения
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+            ctx.lineWidth = 1;
+            
+            // Вертикальные линии
+            for (let x = 0; x < canvas.width; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, 0);
+                ctx.lineTo(x, canvas.height);
+                ctx.stroke();
+            }
+            
+            // Горизонтальные линии
+            for (let y = 0; y < canvas.height; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(0, y);
+                ctx.lineTo(canvas.width, y);
+                ctx.stroke();
+            }
+        }
+
+        // Обновление состояния игрока
+        function updatePlayer() {
+            // Применяем гравитацию
+            player.velocityY += player.gravity;
+            player.y += player.velocityY;
+            
+            // Ограничиваем игрока по высоте (чтобы не улетел за экран)
+            if (player.y < 0) {
+                player.y = 0;
+                player.velocityY = 0;
+            }
+            
+            if (player.y + player.height > canvas.height) {
+                player.y = canvas.height - player.height;
+                player.velocityY = 0;
+                player.isJumping = false;
+            }
+            
+            // Если игрок падает, он не в прыжке
+            if (player.velocityY > 0) {
+                player.isJumping = false;
+            }
+        }
+
+        // Отрисовка игрока
+        function drawPlayer() {
+            // Рисуем куб (главного героя)
+            ctx.fillStyle = player.color;
+            ctx.fillRect(player.x, player.y, player.width, player.height);
+            
+            // Добавляем детали для 3D эффекта
+            ctx.strokeStyle = '#ffdd59';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(player.x, player.y, player.width, player.height);
+            
+            // Глаза
+            ctx.fillStyle = 'white';
+            ctx.fillRect(player.x + 10, player.y + 10, 8, 8);
+            ctx.fillRect(player.x + 22, player.y + 10, 8, 8);
+            
+            ctx.fillStyle = '#1e3799';
+            ctx.fillRect(player.x + 12, player.y + 12, 4, 4);
+            ctx.fillRect(player.x + 24, player.y + 12, 4, 4);
+            
+            // Улыбка
+            ctx.beginPath();
+            ctx.strokeStyle = '#1e3799';
+            ctx.lineWidth = 2;
+            ctx.arc(player.x + 20, player.y + 25, 8, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+        }
+
+        // Обновление препятствий
+        function updateObstacles() {
+            // Обновляем позиции всех препятствий
+            obstacles.forEach(obstacle => {
+                obstacle.x -= obstacleSpeed;
+            });
+            
+            middleObstacles.forEach(obstacle => {
+                obstacle.x -= obstacleSpeed;
+            });
+            
+            groundBlocks.forEach(block => {
+                block.x -= obstacleSpeed;
+            });
+            
+            // Увеличиваем пройденное расстояние
+            distanceTraveled += obstacleSpeed;
+            
+            // Обновляем счет
+            gameState.score = Math.floor(distanceTraveled / 10);
+            document.getElementById('scoreValue').textContent = gameState.score;
+        }
+
+        // Отрисовка препятствий
+        function drawObstacles() {
+            obstacles.forEach(obstacle => {
+                // Основная часть препятствия
+                ctx.fillStyle = obstacle.color;
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Добавляем детали для 3D эффекта
+                ctx.strokeStyle = '#ff6b6b';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Шипы на препятствии
+                ctx.fillStyle = '#ffdd59';
+                
+                if (obstacle.isTop) {
+                    // Шипы на нижней части верхнего препятствия
+                    for (let i = 0; i < 4; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x + i * 10, obstacle.y + obstacle.height);
+                        ctx.lineTo(obstacle.x + i * 10 + 5, obstacle.y + obstacle.height + 10);
+                        ctx.lineTo(obstacle.x + i * 10 + 10, obstacle.y + obstacle.height);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                } else {
+                    // Шипы на верхней части нижнего препятствия
+                    for (let i = 0; i < 4; i++) {
+                        ctx.beginPath();
+                        ctx.moveTo(obstacle.x + i * 10, obstacle.y);
+                        ctx.lineTo(obstacle.x + i * 10 + 5, obstacle.y - 10);
+                        ctx.lineTo(obstacle.x + i * 10 + 10, obstacle.y);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                }
+            });
+        }
+
+        // Отрисовка препятствий по середине
+        function drawMiddleObstacles() {
+            middleObstacles.forEach(obstacle => {
+                // Основная часть препятствия
+                ctx.fillStyle = obstacle.color;
+                ctx.fillRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Добавляем детали для 3D эффекта
+                ctx.strokeStyle = '#ffdd59';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+                
+                // Шипы со всех сторон
+                ctx.fillStyle = '#ff3838';
+                
+                // Шипы сверху
+                for (let i = 0; i < 6; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(obstacle.x + i * 10, obstacle.y);
+                    ctx.lineTo(obstacle.x + i * 10 + 5, obstacle.y - 10);
+                    ctx.lineTo(obstacle.x + i * 10 + 10, obstacle.y);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+                
+                // Шипы снизу
+                for (let i = 0; i < 6; i++) {
+                    ctx.beginPath();
+                    ctx.moveTo(obstacle.x + i * 10, obstacle.y + obstacle.height);
+                    ctx.lineTo(obstacle.x + i * 10 + 5, obstacle.y + obstacle.height + 10);
+                    ctx.lineTo(obstacle.x + i * 10 + 10, obstacle.y + obstacle.height);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+            });
+        }
+
+        // Отрисовка блоков на земле
+        function drawGroundBlocks() {
+            groundBlocks.forEach(block => {
+                // Основная часть блока
+                ctx.fillStyle = block.color;
+                ctx.fillRect(block.x, block.y, block.width, block.height);
+                
+                // Добавляем детали для 3D эффекта
+                ctx.strokeStyle = '#1e3799';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(block.x, block.y, block.width, block.height);
+                
+                // Текстура блока
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                for (let i = 0; i < 3; i++) {
+                    for (let j = 0; j < 2; j++) {
+                        ctx.fillRect(
+                            block.x + 10 + i * 20, 
+                            block.y + 10 + j * 20, 
+                            10, 
+                            10
+                        );
+                    }
+                }
+            });
+        }
+
+        // Отрисовка финишной черты
+        function drawFinishLine() {
+            const finishX = levelEndX - distanceTraveled;
+            
+            if (finishX < canvas.width + 100) {
+                // Черно-белая полосатая финишная линия
+                for (let i = 0; i < 10; i++) {
+                    ctx.fillStyle = i % 2 === 0 ? '#ffffff' : '#000000';
+                    ctx.fillRect(finishX, 0, 10, canvas.height);
+                    
+                    // Текст "FINISH"
+                    if (i === 5) {
+                        ctx.fillStyle = '#2ecc71';
+                        ctx.font = 'bold 30px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('FINISH', finishX + 5, canvas.height / 2);
+                    }
+                }
+            }
+        }
+
+        // Проверка коллизий
+        function checkCollisions() {
+            // Проверяем столкновение с обычными препятствиями
+            for (const obstacle of obstacles) {
+                if (checkRectCollision(player, obstacle)) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // Проверяем столкновение с препятствиями по середине
+            for (const obstacle of middleObstacles) {
+                if (checkRectCollision(player, obstacle)) {
+                    gameOver();
+                    return;
+                }
+            }
+            
+            // Проверяем столкновение с блоками на земле
+            for (const block of groundBlocks) {
+                if (checkRectCollision(player, block)) {
+                    // Если игрок приземлился на блок
+                    if (player.y + player.height <= block.y + 10 && player.velocityY > 0) {
+                        player.y = block.y - player.height;
+                        player.velocityY = 0;
+                        player.isJumping = false;
+                    } else {
+                        // Иначе это столкновение с боковой частью
+                        gameOver();
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Проверка прямоугольных коллизий
+        function checkRectCollision(rect1, rect2) {
+            return (
+                rect1.x < rect2.x + rect2.width &&
+                rect1.x + rect1.width > rect2.x &&
+                rect1.y < rect2.y + rect2.height &&
+                rect1.y + rect1.height > rect2.y
+            );
+        }
+
+        // Обновление прогресса
+        function updateProgress() {
+            const progressPercent = Math.min(100, (distanceTraveled / levelLength) * 100);
+            document.getElementById('progressFill').style.width = `${progressPercent}%`;
+        }
+
+        // Проверка завершения уровня
+        function checkLevelComplete() {
+            if (distanceTraveled >= levelLength && !levelComplete) {
+                levelComplete = true;
+                completeLevel();
+            }
+        }
+
+        // Конец игры (проигрыш)
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(gameLoopId);
+            
+            // Показываем экран проигрыша
+            document.getElementById('finalScore').textContent = gameState.score;
+            document.getElementById('gameOverMenu').style.display = 'flex';
+        }
+
+        // Завершение уровня (успех)
+        function completeLevel() {
+            gameRunning = false;
+            cancelAnimationFrame(gameLoopId);
+            
+            // Показываем экран завершения уровня
+            document.getElementById('levelCompleteScore').textContent = gameState.score;
+            document.getElementById('levelCompleteMenu').style.display = 'flex';
+            
+            // Сохраняем прогресс
+            saveProgress();
+        }
+
+        // Сохранение прогресса
+        function saveProgress() {
+            // Отмечаем уровень как пройденный, если он еще не пройден
+            if (!gameState.completedLevels[gameState.currentDifficulty].includes(gameState.currentLevel)) {
+                gameState.completedLevels[gameState.currentDifficulty].push(gameState.currentLevel);
+                localStorage.setItem('completedLevels', JSON.stringify(gameState.completedLevels));
+            }
+            
+            // Разблокируем следующий уровень
+            const nextLevelId = gameState.currentLevel + 1;
+            let nextDifficulty = gameState.currentDifficulty;
+            
+            // Если следующий уровень существует в текущей сложности
+            if (levels[gameState.currentDifficulty].some(level => level.id === nextLevelId)) {
+                if (!gameState.unlockedLevels[gameState.currentDifficulty].includes(nextLevelId)) {
+                    gameState.unlockedLevels[gameState.currentDifficulty].push(nextLevelId);
+                }
+            } 
+            // Если уровни в текущей сложности закончились, разблокируем первый уровень следующей сложности
+            else if (gameState.currentDifficulty === 'easy' && gameState.unlockedLevels.medium.length === 0) {
+                gameState.unlockedLevels.medium.push(6);
+            } else if (gameState.currentDifficulty === 'medium' && gameState.unlockedLevels.hard.length === 0) {
+                gameState.unlockedLevels.hard.push(11);
+            }
+            
+            localStorage.setItem('unlockedLevels', JSON.stringify(gameState.unlockedLevels));
+        }
+
+        // Загрузка прогресса
+        function loadProgress() {
+            const savedCompleted = localStorage.getItem('completedLevels');
+            const savedUnlocked = localStorage.getItem('unlockedLevels');
+            
+            if (savedCompleted) {
+                gameState.completedLevels = JSON.parse(savedCompleted);
+            }
+            
+            if (savedUnlocked) {
+                gameState.unlockedLevels = JSON.parse(savedUnlocked);
+            }
+        }
+
+        // Сброс прогресса
+        function resetProgress() {
+            if (confirm("Вы уверены, что хотите сбросить весь прогресс?")) {
+                gameState.completedLevels = {easy: [], medium: [], hard: []};
+                gameState.unlockedLevels = {easy: [1], medium: [], hard: []};
+                
+                localStorage.setItem('completedLevels', JSON.stringify(gameState.completedLevels));
+                localStorage.setItem('unlockedLevels', JSON.stringify(gameState.unlockedLevels));
+                
+                // Обновляем отображение уровней
+                generateLevels();
+                alert("Прогресс сброшен!");
+            }
+        }
+
+        // Инициализация настроек
+        function initSettings() {
+            // Включение/выключение звуков
+            document.getElementById('soundToggle').addEventListener('click', function() {
+                this.classList.toggle('active');
+                gameState.soundEnabled = !gameState.soundEnabled;
+            });
+            
+            // Включение/выключение музыки
+            document.getElementById('musicToggle').addEventListener('click', function() {
+                this.classList.toggle('active');
+                gameState.musicEnabled = !gameState.musicEnabled;
+            });
+            
+            // Громкость
+            document.getElementById('volumeSlider').addEventListener('input', function() {
+                gameState.volume = this.value;
+            });
+            
+            // Виброотклик
+            document.getElementById('vibrationToggle').addEventListener('click', function() {
+                this.classList.toggle('active');
+                gameState.vibrationEnabled = !gameState.vibrationEnabled;
+            });
+        }
+
+        // Пауза игры
+        function pauseGame() {
+            if (!gameRunning) return;
+            
+            gamePaused = true;
+            document.getElementById('pauseMenu').style.display = 'flex';
+        }
+
+        // Продолжение игры
+        function resumeGame() {
+            gamePaused = false;
+            document.getElementById('pauseMenu').style.display = 'none';
+            
+            // Возобновляем игровой цикл
+            if (gameRunning) {
+                gameLoopId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // Перезапуск уровня
+        function restartLevel() {
+            document.getElementById('pauseMenu').style.display = 'none';
+            document.getElementById('gameOverMenu').style.display = 'none';
+            document.getElementById('levelCompleteMenu').style.display = 'none';
+            
+            resetGame();
+            
+            // Генерируем препятствия заново
+            generateLevelObstacles();
+            
+            gameRunning = true;
+            gamePaused = false;
+            gameLoopId = requestAnimationFrame(gameLoop);
+        }
+
+        // Следующий уровень
+        function nextLevel() {
+            document.getElementById('levelCompleteMenu').style.display = 'none';
+            
+            // Определяем следующий уровень
+            let nextLevelId = gameState.currentLevel + 1;
+            
+            // Проверяем, существует ли следующий уровень в текущей сложности
+            if (levels[gameState.currentDifficulty].some(level => level.id === nextLevelId)) {
+                startLevel(nextLevelId);
+            } 
+            // Если нет, переходим к следующей сложности
+            else if (gameState.currentDifficulty === 'easy') {
+                gameState.currentDifficulty = 'medium';
+                startLevel(6); // Первый уровень средней сложности
+            } else if (gameState.currentDifficulty === 'medium') {
+                gameState.currentDifficulty = 'hard';
+                startLevel(11); // Первый уровень высокой сложности
+            } else {
+                // Если это последний уровень, возвращаемся в меню
+                exitToMenu();
+            }
+        }
+
+        // Выход в меню
+        function exitToMenu() {
+            gameRunning = false;
+            gamePaused = false;
+            
+            cancelAnimationFrame(gameLoopId);
+            
+            document.getElementById('pauseMenu').style.display = 'none';
+            document.getElementById('gameOverMenu').style.display = 'none';
+            document.getElementById('levelCompleteMenu').style.display = 'none';
+            document.getElementById('gameScreen').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }
+
+        // Показ меню выбора уровня
+        function showLevelMenu() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('levelMenu').style.display = 'flex';
+        }
+
+        // Скрытие меню выбора уровня
+        function hideLevelMenu() {
+            document.getElementById('levelMenu').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }
+
+        // Показ настроек
+        function showSettings() {
+            document.getElementById('mainMenu').style.display = 'none';
+            document.getElementById('settingsMenu').style.display = 'flex';
+        }
+
+        // Скрытие настроек
+        function hideSettings() {
+            document.getElementById('settingsMenu').style.display = 'none';
+            document.getElementById('mainMenu').style.display = 'flex';
+        }
+
+        // Показ инструкций
+        function showInstructions() {
+            alert("КАК ИГРАТЬ:\n\n1. Нажмите кнопку со стрелкой вверх для прыжка\n2. Избегайте красных препятствий\n3. Пройдите уровень до конца, чтобы победить\n4. Каждый уровень имеет конечную длину\n5. Преодолейте все препятствия на пути к финишу\n\nУдачи!");
+        }
+
+        // Открытие Instagram
+        function openInstagram() {
+            window.open('https://instagram.com/ismaa.swwoii', '_blank');
+        }
+
+        // Запуск игры при загрузке страницы
+        window.onload = initGame;
+    </script>
+</body>
+</html>
